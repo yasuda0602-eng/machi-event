@@ -168,6 +168,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;bac
     </div>
   </div>
   <div class="scroll-area">
+    <div style="padding:12px 12px 0;"><button class="btn-bell" onclick="addFavsToCalendar()"><i class="ti ti-calendar-plus"></i> お気に入りを全部カレンダーに追加（前日9時に通知）</button></div>
     <div id="fav-cards" style="padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:100px;"></div>
   </div>
 </div>
@@ -228,7 +229,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;bac
       </div>
       <div class="modal-actions">
         <button class="btn-map" onclick="openMap()"><i class="ti ti-map-2"></i> Googleマップで見る</button>
-        <button class="btn-bell" id="btn-bell" onclick="toggleBell()"><i class="ti ti-bell"></i> 通知を受け取る</button>
+        <button class="btn-bell" id="btn-bell" onclick="addToCalendar()"><i class="ti ti-calendar-plus"></i> カレンダーに追加（前日9時に通知）</button>
         <button class="btn-share" onclick="shareEvent()"><i class="ti ti-share"></i> シェアする</button>
       </div>
     </div>
@@ -574,7 +575,7 @@ function openModal(ev){
   document.getElementById('modal-dist').textContent=`現在地から約${ev.dist}`;
   document.getElementById('modal-free').textContent=ev.free?'無料':'有料';
   document.getElementById('btn-bell').className='btn-bell';
-  document.getElementById('btn-bell').innerHTML='<i class="ti ti-bell"></i> 通知を受け取る';
+  document.getElementById('btn-bell').innerHTML='<i class="ti ti-calendar-plus"></i> カレンダーに追加（前日9時に通知）';
   const place=encodeURIComponent(ev.place);
   // 公園・河川敷・境内など、バーがほぼ無いと想定されるエリアではバーの選択肢を出さない
   const noBarKeywords=['河川敷','境内','自然文化園','恩賜公園','沿岸'];
@@ -607,6 +608,46 @@ function shareEvent(){
   const text=`【${currentEvent.name}】\n📅 ${dateStr}\n📍 ${currentEvent.place}\n${currentEvent.free?'入場無料':'有料'}\n\n#まちイベント`;
   if(navigator.share)navigator.share({title:currentEvent.name,text});
   else navigator.clipboard.writeText(text).then(()=>alert('コピーしました！'));
+}
+
+
+// ===== カレンダー追加（前日9時に通知） =====
+function icsEscape(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function icsDate(str,addDays=0){
+  const [y,m,d]=str.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+addDays));
+  return dt.getUTCFullYear()+String(dt.getUTCMonth()+1).padStart(2,'0')+String(dt.getUTCDate()).padStart(2,'0');
+}
+function icsEvent(ev){
+  const uid=icsDate(ev.date)+'-'+encodeURIComponent(ev.name).replace(/%/g,'')+'@machi-event';
+  const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  return ['BEGIN:VEVENT',
+    'UID:'+uid,
+    'DTSTAMP:'+now,
+    'DTSTART;VALUE=DATE:'+icsDate(ev.date),
+    'DTEND;VALUE=DATE:'+icsDate(ev.dateEnd||ev.date,1),
+    'SUMMARY:'+icsEscape(ev.name),
+    'LOCATION:'+icsEscape(ev.place),
+    'DESCRIPTION:'+icsEscape(ev.cat+'／'+(ev.free?'無料':'有料')+'\nまちイベントより'),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape('明日：'+ev.name),'TRIGGER:-PT15H','END:VALARM',
+    'END:VEVENT'].join('\r\n');
+}
+function downloadIcs(events,filename){
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//machi-event//JA','CALSCALE:GREGORIAN',...events.map(icsEvent),'END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([body],{type:'text/calendar;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function addToCalendar(){
+  if(!currentEvent)return;
+  downloadIcs([currentEvent],'machi-event.ics');
+}
+function addFavsToCalendar(){
+  const list=favorites.filter(isUpcoming);
+  if(!list.length){alert('これから開催のお気に入りがありません');return;}
+  downloadIcs(list,'machi-event-favorites.ics');
 }
 
 // ===== お気に入り =====
