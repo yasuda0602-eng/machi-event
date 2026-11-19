@@ -1,143 +1,815 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>マンガハブ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="まちイベント">
+<meta name="theme-color" content="#1D9E75">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>まちイベント</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--tx:#101828;--sub:#667085;--ac:#3b4cca;--acx:#fff;--bd:#d8dde6;--hl:#ffd23f;--hlx:#101828;color-scheme:light;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#1a2030;--tx:#eef1f6;--sub:#9aa4b5;--ac:#8c98ff;--acx:#0f1420;--bd:#2c3448;--hl:#ffd23f;--hlx:#101828;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1420;--card:#1a2030;--tx:#eef1f6;--sub:#9aa4b5;--ac:#8c98ff;--acx:#0f1420;--bd:#2c3448;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:14px 14px 80px}
-h1{font-size:22px;margin:4px 0 10px;letter-spacing:.02em}
-h2{font-size:16px;margin:22px 0 8px}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
-.day{border:1px solid var(--bd);background:var(--card);border-radius:8px;text-align:center;padding:6px 0;font-size:12px;color:var(--sub)}
-.day b{display:block;font-size:16px;color:var(--tx)}
-.day.today{background:var(--hl);color:var(--hlx);border-color:var(--hl)}.day.today b{color:var(--hlx)}
-nav{position:sticky;top:env(safe-area-inset-top,0px);display:flex;gap:6px;background:var(--bg);padding:8px 0;z-index:5}
-nav button{flex:1;padding:9px 0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
-nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-.c{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.t{font-weight:700}.tg{color:var(--sub);font-size:12px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-.b{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:6px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
-.b.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-.b.on{background:var(--hl);color:var(--hlx);border-color:var(--hl)}
-.lk{font-size:12px;padding:3px 8px;color:var(--ac);border-color:var(--bd)}
-input,select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);max-width:100%}
-input[type=number]{width:72px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.em{color:var(--sub);padding:10px 2px}
-.why{font-size:12px;color:var(--ac)}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;background:#F5F5F5;color:#1a1a1a;overflow:hidden;height:100vh;}
+.view{position:fixed;inset:0;background:#F5F5F5;display:none;flex-direction:column;z-index:1;}
+.view.active{display:flex;}
+#view-home{z-index:1;}
+#view-map,#view-fav,#view-bell{z-index:20;}
+.view-header{background:#fff;padding:14px 16px 10px;border-bottom:0.5px solid #e0e0e0;flex-shrink:0;}
+.view-header-row{display:flex;align-items:center;gap:12px;margin-bottom:0;}
+.back-btn{background:none;border:none;cursor:pointer;font-size:24px;color:#1a1a1a;padding:0;line-height:1;}
+.view-title{font-size:17px;font-weight:600;}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.app-title{font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.search-row{display:flex;gap:8px;margin-bottom:10px;}
+.search-wrap{flex:1;position:relative;}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#999;font-size:16px;}
+.search-input{width:100%;padding:9px 12px 9px 32px;font-size:14px;border-radius:10px;border:0.5px solid #ddd;background:#F5F5F5;color:#1a1a1a;}
+.search-input:focus{outline:none;border-color:#1D9E75;}
+.search-btn{background:#1D9E75;color:white;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:5px 12px;border-radius:99px;border:0.5px solid #ddd;font-size:12px;cursor:pointer;background:#F5F5F5;color:#666;transition:all 0.15s;user-select:none;}
+.chip.active-chip{background:#1D9E75;color:white;border-color:#1D9E75;}
+.chip.dragging{opacity:0.4;transform:scale(1.05);}
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none;flex-shrink:0;background:#fff;border-bottom:0.5px solid #e0e0e0;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-btn{flex-shrink:0;padding:5px 14px;border-radius:99px;border:0.5px solid #ddd;font-size:12px;cursor:pointer;background:#F5F5F5;color:#666;}
+.filter-btn.active{background:#1D9E75;color:white;border-color:#1D9E75;}
+.section-label{font-size:12px;font-weight:500;color:#666;padding:12px 16px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.loc-chip{display:inline-flex;align-items:center;gap:4px;background:#E1F5EE;color:#085041;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500;}
+.cards{padding:0 12px 20px;display:flex;flex-direction:column;gap:10px;}
+.card{background:#fff;border-radius:14px;border:0.5px solid #e0e0e0;overflow:hidden;display:flex;cursor:pointer;transition:transform 0.1s;}
+.card:active{transform:scale(0.98);}
+.card-accent{width:4px;flex-shrink:0;}
+.card-body{padding:14px;flex:1;display:flex;gap:12px;min-width:0;}
+.card-date{min-width:42px;text-align:center;flex-shrink:0;}
+.date-month{font-size:10px;color:#666;}
+.date-day{font-size:22px;font-weight:600;line-height:1.1;}
+.date-dow{font-size:10px;color:#999;}
+.date-range{font-size:9px;color:#1D9E75;font-weight:600;margin-top:2px;}
+.card-info{flex:1;min-width:0;}
+.card-name{font-size:14px;font-weight:600;margin-bottom:3px;line-height:1.3;}
+.card-place{font-size:12px;color:#666;display:flex;align-items:center;gap:4px;margin-bottom:6px;}
+.tags{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;}
+.tag-dist{background:#E1F5EE;color:#085041;font-weight:500;}
+.tag-cat{background:#F5F5F5;color:#666;}
+.tag-free{background:#FAEEDA;color:#633806;}
+.tag-soon{background:#FAECE7;color:#993C1D;font-weight:500;}
+.card-actions{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 14px 0;flex-shrink:0;}
+.bell-btn,.heart-btn{background:none;border:none;cursor:pointer;font-size:20px;color:#ccc;padding:2px;}
+.bell-btn.on{color:#1D9E75;}
+.heart-btn.on{color:#E24B4A;}
+.empty{text-align:center;padding:48px 20px;color:#999;font-size:14px;line-height:1.8;}
+.empty i{font-size:40px;color:#ddd;display:block;margin-bottom:12px;}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:0.5px solid #e0e0e0;display:flex;padding:8px 0 20px;z-index:100;}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#999;cursor:pointer;}
+.tab-item.active{color:#1D9E75;}
+.tab-item i{font-size:22px;}
+/* モーダル */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;background:#ddd;border-radius:99px;margin:12px auto 0;}
+.modal-accent{height:6px;}
+.modal-body{padding:20px;}
+.modal-cat{font-size:12px;color:#666;margin-bottom:6px;}
+.modal-title{font-size:20px;font-weight:700;margin-bottom:16px;line-height:1.3;}
+.modal-info-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:0.5px solid #f0f0f0;}
+.modal-info-row:last-of-type{border-bottom:none;}
+.modal-info-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-info-label{font-size:11px;color:#999;margin-bottom:2px;}
+.modal-info-value{font-size:14px;font-weight:500;}
+.shop-section{margin-top:16px;padding-top:16px;border-top:0.5px solid #f0f0f0;}
+.shop-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;color:#1a1a1a;}
+.shop-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.shop-btn{padding:8px 14px;border-radius:99px;border:0.5px solid #ddd;font-size:12px;cursor:pointer;background:#F5F5F5;color:#333;white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.shop-btn:active{background:#E1F5EE;border-color:#1D9E75;}
+.modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-bottom:8px;}
+.btn-map{background:#1D9E75;color:white;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;}
+.btn-share{background:#F5F5F5;color:#1a1a1a;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;}
+.btn-bell{background:#F5F5F5;color:#1a1a1a;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;}
+.btn-bell.on{background:#E1F5EE;color:#085041;}
+/* スワイプ表示 */
+.swipe-hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.6);color:white;padding:10px 20px;border-radius:20px;font-size:14px;z-index:50;pointer-events:none;opacity:0;transition:opacity 0.3s;}
+.swipe-hint.show{opacity:1;}
 </style>
 </head>
 <body>
-<main>
-<h1>マンガハブ</h1>
-<div class="week" id="week"></div>
-<nav id="nav"><button data-tab="home">ホーム</button><button data-tab="mine">マイ作品</button><button data-tab="find">発見</button></nav>
-<div id="v"></div>
-</main>
+
+<!-- ホームビュー -->
+<div class="view active" id="view-home">
+  <div class="view-header">
+    <div class="app-title">
+      <i class="ti ti-map-pin" style="color:#1D9E75"></i>まちイベント
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input class="search-input" id="search-input" type="text" placeholder="町名を入力　例：浅草、吉祥寺…">
+      </div>
+      <button class="search-btn" onclick="doSearch()">検索</button>
+    </div>
+    <div class="chips" id="area-chips">
+      <span class="chip active-chip" onclick="setArea('池尻大橋')">池尻大橋</span>
+      <span class="chip" onclick="setArea('三軒茶屋')">三軒茶屋</span>
+      <span class="chip" onclick="setArea('恵比寿')">恵比寿</span>
+      <span class="chip" onclick="setArea('中目黒')">中目黒</span>
+      <span class="chip" onclick="setArea('渋谷')">渋谷</span>
+      <span class="chip" onclick="setArea('新宿')">新宿</span>
+      <span class="chip" onclick="setArea('下北沢')">下北沢</span>
+      <span class="chip" onclick="setArea('吉祥寺')">吉祥寺</span>
+      <span class="chip" onclick="setArea('自由が丘')">自由が丘</span>
+      <span class="chip" onclick="setArea('横浜')">横浜</span>
+      <span class="chip" onclick="setArea('浅草')">浅草</span>
+      <span class="chip" onclick="setArea('代々木公園')">代々木公園</span>
+      <span class="chip" onclick="setArea('駒沢公園')">駒沢公園</span>
+    </div>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterBy('all',this)">すべて</button>
+    <button class="filter-btn" onclick="filterBy('お祭り・縁日',this)">🎆 お祭り</button>
+    <button class="filter-btn" onclick="filterBy('マルシェ・蚤の市',this)">🛍 マルシェ</button>
+    <button class="filter-btn" onclick="filterBy('音楽',this)">🎵 音楽</button>
+    <button class="filter-btn" onclick="filterBy('映画・アート',this)">🎨 アート</button>
+    <button class="filter-btn" onclick="filterBy('スポーツ・自然',this)">🌿 自然</button>
+  </div>
+  <div class="scroll-area" id="home-scroll">
+    <div class="section-label" id="section-label">町名を選んでください</div>
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<!-- すべてビュー -->
+<div class="view" id="view-map">
+  <div class="view-header">
+    <div class="view-header-row">
+      <button class="back-btn" onclick="showTab('home')"><i class="ti ti-arrow-left"></i></button>
+      <span class="view-title">すべてのイベント</span>
+    </div>
+  </div>
+  <div class="scroll-area">
+    <div style="padding:10px 12px;font-size:12px;color:#666;">タップするとGoogleマップが開きます</div>
+    <div id="map-event-list" style="padding:0 12px 100px;display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<!-- お気に入りビュー -->
+<div class="view" id="view-fav">
+  <div class="view-header">
+    <div class="view-header-row">
+      <button class="back-btn" onclick="showTab('home')"><i class="ti ti-arrow-left"></i></button>
+      <span class="view-title">お気に入り</span>
+    </div>
+  </div>
+  <div class="scroll-area">
+    <div style="padding:12px 12px 0;"><button class="btn-bell" onclick="addFavsToCalendar()"><i class="ti ti-calendar-plus"></i> お気に入りを全部カレンダーに追加（前日9時に通知）</button></div>
+    <div id="fav-cards" style="padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:100px;"></div>
+  </div>
+</div>
+
+<!-- 通知ビュー -->
+<div class="view" id="view-bell">
+  <div class="view-header">
+    <div class="view-header-row">
+      <button class="back-btn" onclick="showTab('home')"><i class="ti ti-arrow-left"></i></button>
+      <span class="view-title">通知設定</span>
+    </div>
+  </div>
+  <div style="padding:40px 20px;text-align:center;color:#999;font-size:14px;line-height:1.8;">
+    <i class="ti ti-bell-off" style="font-size:48px;color:#ddd;display:block;margin-bottom:16px;"></i>
+    通知機能は近日公開予定です
+  </div>
+</div>
+
+<!-- タブバー -->
+<div class="tab-bar">
+  <div class="tab-item active" id="tab-home" onclick="showTab('home')"><i class="ti ti-home"></i>ホーム</div>
+  <div class="tab-item" id="tab-map" onclick="showTab('map')"><i class="ti ti-list"></i>すべて</div>
+  <div class="tab-item" id="tab-bell" onclick="showTab('bell')"><i class="ti ti-bell"></i>通知</div>
+  <div class="tab-item" id="tab-fav" onclick="showTab('fav')"><i class="ti ti-heart"></i>お気に入り</div>
+</div>
+
+<!-- スワイプヒント -->
+<div class="swipe-hint" id="swipe-hint"></div>
+
+<!-- 詳細モーダル -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-accent" id="modal-accent"></div>
+    <div class="modal-body">
+      <div class="modal-cat" id="modal-cat"></div>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-info-row">
+        <div class="modal-info-icon" style="background:#FEF3E2"><i class="ti ti-calendar" style="color:#BA7517;font-size:18px"></i></div>
+        <div><div class="modal-info-label">開催日</div><div class="modal-info-value" id="modal-date"></div></div>
+      </div>
+      <div class="modal-info-row">
+        <div class="modal-info-icon" style="background:#E1F5EE"><i class="ti ti-map-pin" style="color:#1D9E75;font-size:18px"></i></div>
+        <div><div class="modal-info-label">場所</div><div class="modal-info-value" id="modal-place"></div></div>
+      </div>
+      <div class="modal-info-row">
+        <div class="modal-info-icon" style="background:#E6F1FB"><i class="ti ti-walk" style="color:#185FA5;font-size:18px"></i></div>
+        <div><div class="modal-info-label">距離</div><div class="modal-info-value" id="modal-dist"></div></div>
+      </div>
+      <div class="modal-info-row">
+        <div class="modal-info-icon" style="background:#FAEEDA"><i class="ti ti-ticket" style="color:#BA7517;font-size:18px"></i></div>
+        <div><div class="modal-info-label">料金</div><div class="modal-info-value" id="modal-free"></div></div>
+      </div>
+      <!-- 周辺のお店 -->
+      <div class="shop-section">
+        <div class="shop-title"><i class="ti ti-tools-kitchen-2" style="color:#1D9E75;"></i> 周辺のお店を探す</div>
+        <div class="shop-btns" id="shop-btns"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-map" onclick="openMap()"><i class="ti ti-map-2"></i> Googleマップで見る</button>
+        <button class="btn-bell" id="btn-bell" onclick="addToCalendar()"><i class="ti ti-calendar-plus"></i> カレンダーに追加（前日9時に通知）</button>
+        <button class="btn-share" onclick="shareEvent()"><i class="ti ti-share"></i> シェアする</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-const P=[["ONE PIECE","少年 冒険 バトル"],["キングダム","青年 歴史 戦記"],["HUNTER×HUNTER","少年 冒険 バトル"],["SPY×FAMILY","コメディ 家族 アクション"],["呪術廻戦","少年 バトル ダーク"],["葬送のフリーレン","ファンタジー 冒険 しっとり"],["ダンダダン","少年 バトル コメディ"],["チェンソーマン","少年 バトル ダーク"],["僕のヒーローアカデミア","少年 バトル 学園"],["鬼滅の刃","少年 バトル 歴史"],["薬屋のひとりごと","ミステリー 歴史 コメディ"],["ブルーロック","スポーツ バトル"],["【推しの子】","ミステリー 芸能 ダーク"],["怪獣8号","少年 バトル SF"],["アオのハコ","スポーツ 恋愛 学園"],["ワンパンマン","コメディ バトル"],["ゴールデンカムイ","青年 歴史 冒険 バトル"],["ヴィンランド・サガ","青年 歴史 戦記"],["ダンジョン飯","ファンタジー 冒険 コメディ"],["宇宙兄弟","青年 SF 人間ドラマ"],["ハイキュー!!","スポーツ 少年 学園"],["SAKAMOTO DAYS","少年 アクション コメディ"],["魔入りました!入間くん","ファンタジー コメディ 学園"],["よつばと!","日常 コメディ ほのぼの"]];
-const WD=["日","月","火","水","木","金","土"];
-const K="mangahub.v2";
-let S={mine:[],wish:[]},tab="home",flt="",sw="";
-try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
-if(!S.mine.length&&!localStorage.getItem?.call(localStorage,K+".seeded")){["キングダム","ONE PIECE","HUNTER×HUNTER"].forEach(t=>S.mine.push(mk(t)));try{localStorage.setItem(K+".seeded","1")}catch(e){}}
-function mk(t){const p=P.find(x=>x[0]===t);return{id:Date.now()+Math.random(),title:t,tags:p?p[1].split(" "):[],wd:"",vol:"",read:false}}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const q=t=>encodeURIComponent(t);
-function links(t){return `<div class="row">`+[["Kindle",`https://www.amazon.co.jp/s?k=${q(t)}&i=digital-text`],["ebookjapan",`https://ebookjapan.yahoo.co.jp/search/?keyword=${q(t)}`],["楽天",`https://books.rakuten.co.jp/search?sitem=${q(t)}&g=001`],["無料で読む",`https://www.google.com/search?q=${q(t+" 公式 無料 試し読み")}`],["電子図書館",`https://www.google.com/search?q=${q(t+" 電子図書館")}`]].map(([n,u])=>`<a class="b lk" href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")+`</div>`}
-const own=t=>S.mine.some(m=>m.title===t);
-function rec(){const mt=new Set(S.mine.flatMap(m=>m.tags));return P.filter(p=>!own(p[0])&&!S.wish.includes(p[0])||S.wish.includes(p[0])&&!own(p[0])).map((p,i)=>{const sh=p[1].split(" ").filter(t=>mt.has(t));return{t:p[0],tags:p[1],sh,i}}).sort((a,b)=>b.sh.length-a.sh.length||a.i-b.i)}
-function pcard(r,showWhy){const w=S.wish.includes(r.t);return `<div class="c"><div class="t">${esc(r.t)}</div><div class="tg">${esc(r.tags.split?r.tags.split(" ").join("・"):r.tags)}</div>${showWhy&&r.sh.length?`<div class="why">あなたの好み: ${esc(r.sh.join("・"))}</div>`:""}<div class="row"><button class="b p" data-a="add" data-t="${esc(r.t)}">＋マイ作品に追加</button><button class="b ${w?"on":""}" data-a="wish" data-t="${esc(r.t)}">${w?"★気になる":"☆気になる"}</button></div>${links(r.t)}</div>`}
-function mcard(m){return `<div class="c"><div class="t">${esc(m.title)}</div><div class="tg">${esc(m.tags.join("・"))}</div><div class="row"><select data-a="wd" data-id="${m.id}" aria-label="更新曜日"><option value="">更新曜日</option>${WD.map((d,i)=>`<option value="${i}" ${String(m.wd)===String(i)?"selected":""}>${d}曜</option>`).join("")}</select><input type="number" min="0" placeholder="最新巻" value="${esc(m.vol)}" data-a="vol" data-id="${m.id}" aria-label="最新巻"><button class="b ${m.read?"on":"p"}" data-a="read" data-id="${m.id}">${m.read?"読了":"読んだ"}</button><button class="b" data-a="del" data-id="${m.id}">削除</button></div>${links(m.title)}</div>`}
-function view(){
-const td=new Date().getDay();
-document.getElementById("week").innerHTML=WD.map((d,i)=>{const n=S.mine.filter(m=>String(m.wd)===String(i)).length;return `<div class="day ${i===td?"today":""}">${d}<b>${n||"・"}</b></div>`}).join("");
-document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-let h="";
-if(tab==="home"){
-const tdl=S.mine.filter(m=>String(m.wd)===String(td)&&!m.read),un=S.mine.filter(m=>!m.read&&!tdl.includes(m));
-h+=`<h2>今日更新(${WD[td]}曜)</h2>`+(tdl.length?tdl.map(mcard).join(""):`<div class="em">今日更新の未読はありません。マイ作品で更新曜日を設定すると、ここに出ます。</div>`);
-h+=`<h2>未読の作品</h2>`+(un.length?un.map(mcard).join(""):`<div class="em">未読はありません。</div>`);
-const r=rec();h+=`<h2>好みに近いおすすめ</h2>`+r.slice(0,4).map(x=>pcard(x,true)).join("");
-if(S.wish.length)h+=`<h2>気になるリスト</h2>`+rec().filter(x=>S.wish.includes(x.t)).map(x=>pcard(x,false)).join("");
+const MONTHS=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const DAYS=["日","月","火","水","木","金","土"];
+const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+const AREA_ORDER=['池尻大橋','三軒茶屋','恵比寿','中目黒','渋谷','新宿','下北沢','吉祥寺','自由が丘','横浜','浅草','代々木公園','駒沢公園'];
+
+// 期間表示ヘルパー
+function formatDateRange(ev){
+  const dt=new Date(ev.date);
+  const m=MONTHS[dt.getMonth()];
+  const d=dt.getDate();
+  const dow=DAYS[dt.getDay()];
+  if(!ev.dateEnd) return `${m}${d}日（${dow}曜日）`;
+  const dt2=new Date(ev.dateEnd);
+  const m2=MONTHS[dt2.getMonth()];
+  const d2=dt2.getDate();
+  const dow2=DAYS[dt2.getDay()];
+  if(dt.getMonth()===dt2.getMonth()) return `${m}${d}日（${dow}）〜${d2}日（${dow2}）`;
+  return `${m}${d}日（${dow}）〜${m2}${d2}日（${dow2}）`;
 }
-if(tab==="mine"){
-h+=`<div class="row"><input id="nt" placeholder="作品名を入力" style="flex:1"><button class="b p" data-a="addc">追加</button><button class="b" data-a="reset">全て未読に戻す</button></div>`;
-h+=S.mine.length?S.mine.map(mcard).join(""):`<div class="em">作品がありません。上の入力か「発見」から追加してください。</div>`;
+
+function formatDateShort(ev){
+  const dt=new Date(ev.date);
+  if(!ev.dateEnd) return null;
+  const dt2=new Date(ev.dateEnd);
+  if(dt.getMonth()===dt2.getMonth()) return `${dt.getDate()}〜${dt2.getDate()}日`;
+  return `${MONTHS[dt.getMonth()]}${dt.getDate()}〜${MONTHS[dt2.getMonth()]}${dt2.getDate()}日`;
 }
-if(tab==="find"){
-const tags=[...new Set(P.flatMap(p=>p[1].split(" ")))];
-h+=`<div class="row"><input id="sq" placeholder="作品名で探す(例: ワンピース)" value="${esc(sw)}" style="flex:1"><button class="b p" data-a="sq">探す</button></div>`;
-if(sw){h+=`<div class="c"><div class="t">${esc(sw)}</div>${links(sw)}<div class="row"><button class="b p" data-a="addsw">＋マイ作品に追加</button></div></div>`}
-h+=`<div class="chips"><button class="b ${flt?"":"on"}" data-a="flt" data-t="">全て</button>${tags.map(t=>`<button class="b ${flt===t?"on":""}" data-a="flt" data-t="${t}">${t}</button>`).join("")}</div>`;
-const l=rec().filter(x=>!flt||x.tags.split(" ").includes(flt));
-h+=l.length?l.map(x=>pcard(x,true)).join(""):`<div class="em">該当する作品はありません。</div>`;
-}
-document.getElementById("v").innerHTML=h;
-}
-document.addEventListener("click",e=>{
-const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;view();return}
-const b=e.target.closest("[data-a]");if(!b||b.tagName==="SELECT"||b.tagName==="INPUT")return;
-const a=b.dataset.a,id=b.dataset.id,ti=b.dataset.t,m=S.mine.find(x=>String(x.id)===id);
-if(a==="add"&&!own(ti))S.mine.push(mk(ti));
-if(a==="wish")S.wish=S.wish.includes(ti)?S.wish.filter(x=>x!==ti):[...S.wish,ti];
-if(a==="read"&&m)m.read=!m.read;
-if(a==="del"&&m)S.mine=S.mine.filter(x=>x!==m);
-if(a==="reset")S.mine.forEach(x=>x.read=false);
-if(a==="addc"){const v=document.getElementById("nt").value.trim();if(v&&!own(v))S.mine.push(mk(v))}
-if(a==="sq")sw=document.getElementById("sq").value.trim();
-if(a==="addsw"&&sw&&!own(sw)){S.mine.push(mk(sw));sw=""}
-if(a==="flt")flt=ti;
-save();view();
-});
-document.addEventListener("change",e=>{
-const el=e.target,m=S.mine.find(x=>String(x.id)===el.dataset.id);if(!m)return;
-if(el.dataset.a==="wd")m.wd=el.value;
-if(el.dataset.a==="vol")m.vol=el.value;
-save();view();
-});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sq")document.querySelector('[data-a="sq"]').click();if(e.key==="Enter"&&e.target.id==="nt")document.querySelector('[data-a="addc"]').click()});
-view();
-</script>
-<script>
-let CFG={},ANI=[],SIM=null,TG={};
-try{CFG=JSON.parse(localStorage.getItem(K+".cfg")||"{}")}catch(e){}
-const _view=view,_save=save,_mk=mk;
-const dbu=()=>`${CFG.db.replace(/\/$/,"")}/mangahub/${encodeURIComponent(CFG.code)}.json`;
-async function push(){if(!CFG.db||!CFG.code)return;try{await fetch(dbu(),{method:"PUT",body:JSON.stringify(S)})}catch(e){}}
-async function pull(){if(!CFG.db||!CFG.code)return;try{const r=await(await fetch(dbu())).json();if(r&&r.mine&&(r.ts||0)>(S.ts||0)){S=r;_save();view()}}catch(e){}}
-save=function(){S.ts=Date.now();_save();push()};
-mk=function(t){const m=_mk(t);if(!m.tags.length&&TG[t])m.tags=TG[t];return m};
-async function gql(query,variables){const r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables})});return(await r.json()).data}
-const nm=n=>n.title.native||n.title.romaji;
-function items(l){return l.filter(x=>!own(x.t)).map(x=>pcard({t:x.t,tags:x.tags,sh:[]},false)).join("")}
-view=function(){
-_view();const v=document.getElementById("v");
-if(tab==="set")v.innerHTML=`<h2>端末間の同期(Firebase)</h2><div class="c"><div class="tg">Realtime DatabaseのURLと、自分だけが知る同期コードを入れると、別端末と同じ内容になります。</div><div class="row"><input id="cd" placeholder="https://xxxx.firebaseio.com" value="${esc(CFG.db||"")}" style="flex:1"></div><div class="row"><input id="cc" placeholder="同期コード(長めの文字列)" value="${esc(CFG.code||"")}" style="flex:1"></div><div class="row"><button class="b p" data-a="cfg">保存して同期</button></div></div>`;
-if(tab==="find")v.insertAdjacentHTML("afterbegin",`<h2>AniListの人気作</h2><div class="row"><button class="b p" data-a="ani">人気ランキングを取得</button></div>`+(ANI.length?items(ANI):""));
-if(SIM&&(tab==="mine"||tab==="home"))v.insertAdjacentHTML("afterbegin",`<h2>「${esc(SIM.f)}」に似た作品</h2>`+(SIM.l.length?items(SIM.l):`<div class="em">見つかりませんでした。</div>`));
-if(tab==="mine"||tab==="home")v.querySelectorAll('[data-a="del"]').forEach(b=>{const t=b.closest(".c").querySelector(".t").textContent;b.insertAdjacentHTML("beforebegin",`<button class="b" data-a="sim" data-t="${esc(t)}">似た作品</button>`)});
+
+const DB={
+  "池尻大橋":[
+    {name:"目黒川アートマルシェ",date:"2026-06-28",place:"目黒川沿い 池尻橋付近",dist:"0.4km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"池尻大橋夏まつり",date:"2026-07-19",place:"大橋公園",dist:"0.2km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"池尻大橋駅前商店街 夏祭り",date:"2026-08-22",dateEnd:"2026-08-23",place:"池尻大橋駅前商店街（東口）",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"上目黒氷川神社 例大祭・夏祭り",date:"2026-08-22",dateEnd:"2026-08-23",place:"上目黒氷川神社",dist:"0.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"第61回 中目黒夏まつり（阿波おどり・よさこい）",date:"2026-08-01",dateEnd:"2026-08-02",place:"目黒銀座商店街・中目黒GT",dist:"1.6km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"第71回 恵比寿駅前盆踊り大会",date:"2026-07-31",dateEnd:"2026-08-01",place:"恵比寿駅前",dist:"2.0km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"三茶deカーニバル",date:"2026-06-07",place:"三軒茶屋 駅前広場",dist:"0.9km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"下北沢音楽祭",date:"2026-06-21",place:"下北沢 駅周辺",dist:"2.1km",cat:"音楽",free:false,color:"#0F6E56"},
+    {name:"世田谷ボロ市",date:"2026-06-15",place:"世田谷区役所通り",dist:"1.8km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"渋谷ストリームマルシェ",date:"2026-07-05",place:"渋谷ストリーム河川敷",dist:"2.3km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"中目黒フィルムフェス",date:"2026-07-25",place:"中目黒GTプラザ",dist:"1.6km",cat:"映画・アート",free:false,color:"#BA7517"},
+    {name:"駒沢公園アウトドアフェス",date:"2026-08-09",place:"駒沢オリンピック公園",dist:"2.8km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"三軒茶屋Jazz Night",date:"2026-08-02",place:"キャロットタワー前",dist:"0.9km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"下北沢カレーフェスティバル",date:"2026-10-08",dateEnd:"2026-10-25",place:"下北沢エリア全域",dist:"2.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷オープンガーデン",date:"2026-08-23",place:"世田谷区内各所",dist:"〜3km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"中目黒蚤の市",date:"2026-09-20",place:"中目黒高架下",dist:"1.6km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"三軒茶屋ハロウィンマルシェ",date:"2026-10-25",place:"キャロットタワー広場",dist:"0.9km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢公園紅葉フェス",date:"2026-11-15",place:"駒沢オリンピック公園",dist:"2.8km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"池尻稲荷神社 例大祭",date:"2026-09-19",dateEnd:"2026-09-20",place:"池尻稲荷神社",dist:"0.4km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷パン祭り",date:"2026-10-31",dateEnd:"2026-11-01",place:"世田谷公園・三宿エリア",dist:"0.7km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"東京ラーメンフェスタ2026",date:"2026-10-30",dateEnd:"2026-11-03",place:"駒沢オリンピック公園 中央広場",dist:"3.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"茨城をたべよう収穫祭2026",date:"2026-11-21",dateEnd:"2026-11-23",place:"駒沢オリンピック公園 中央広場",dist:"3.5km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢ファンタジア2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"駒沢オリンピック公園 中央広場",dist:"3.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"駒沢公園フリーマーケット",date:"2026-12-06",place:"駒沢オリンピック公園 中央広場",dist:"3.5km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"三茶縁日 Festival of SANGENJAYA 2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"三軒茶屋エリア全域（ふれあい広場ほか）",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷のボロ市",date:"2026-12-15",dateEnd:"2026-12-16",place:"世田谷1丁目 ボロ市通り",dist:"2.9km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"下北沢にて'26",date:"2026-12-05",place:"下北沢のライブハウス・会場（サーキットフェス）",dist:"2.0km",cat:"音楽",free:false,color:"#0F6E56"},
+    {name:"猿楽祭2026 代官山フェスティバル",date:"2026-11-07",dateEnd:"2026-11-08",place:"代官山ヒルサイドテラス",dist:"1.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+  ],
+  "三軒茶屋":[
+    {name:"三茶deカーニバル",date:"2026-06-07",place:"三軒茶屋 駅前広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"三軒茶屋Jazz Night",date:"2026-08-02",place:"キャロットタワー前",dist:"0.2km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"第61回 中目黒夏まつり（阿波おどり・よさこい）",date:"2026-08-01",dateEnd:"2026-08-02",place:"目黒銀座商店街・中目黒GT",dist:"1.4km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷ボロ市",date:"2026-06-15",place:"世田谷区役所通り",dist:"1.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"下北沢カレーフェスティバル",date:"2026-10-08",dateEnd:"2026-10-25",place:"下北沢エリア全域",dist:"1.4km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"目黒川アートマルシェ",date:"2026-06-28",place:"目黒川沿い",dist:"1.5km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢公園アウトドアフェス",date:"2026-08-09",place:"駒沢オリンピック公園",dist:"2.2km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"三軒茶屋ハロウィンマルシェ",date:"2026-10-25",place:"キャロットタワー広場",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"中目黒蚤の市",date:"2026-09-20",place:"中目黒高架下",dist:"1.4km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢公園紅葉フェス",date:"2026-11-15",place:"駒沢オリンピック公園",dist:"2.2km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"池尻稲荷神社 例大祭",date:"2026-09-19",dateEnd:"2026-09-20",place:"池尻稲荷神社",dist:"1.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷パン祭り",date:"2026-10-31",dateEnd:"2026-11-01",place:"世田谷公園・三宿エリア",dist:"1.0km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"東京ラーメンフェスタ2026",date:"2026-10-30",dateEnd:"2026-11-03",place:"駒沢オリンピック公園 中央広場",dist:"2.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"茨城をたべよう収穫祭2026",date:"2026-11-21",dateEnd:"2026-11-23",place:"駒沢オリンピック公園 中央広場",dist:"2.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢ファンタジア2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"駒沢オリンピック公園 中央広場",dist:"2.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"駒沢公園フリーマーケット",date:"2026-12-06",place:"駒沢オリンピック公園 中央広場",dist:"2.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"三茶縁日 Festival of SANGENJAYA 2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"三軒茶屋エリア全域（ふれあい広場ほか）",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷のボロ市",date:"2026-12-15",dateEnd:"2026-12-16",place:"世田谷1丁目 ボロ市通り",dist:"1.6km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"下北沢にて'26",date:"2026-12-05",place:"下北沢のライブハウス・会場（サーキットフェス）",dist:"2.0km",cat:"音楽",free:false,color:"#0F6E56"},
+  ],
+  "下北沢":[
+    {name:"下北沢音楽祭",date:"2026-06-21",place:"下北沢 駅周辺",dist:"0.1km",cat:"音楽",free:false,color:"#0F6E56"},
+    {name:"下北沢カレーフェスティバル",date:"2026-10-08",dateEnd:"2026-10-25",place:"下北沢エリア全域",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"下北沢蚤の市",date:"2026-07-12",place:"下北沢ケージ前",dist:"0.3km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"三茶deカーニバル",date:"2026-06-07",place:"三軒茶屋 駅前広場",dist:"1.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷ボロ市",date:"2026-06-15",place:"世田谷区役所通り",dist:"2.0km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"世田谷オープンガーデン",date:"2026-08-23",place:"世田谷区内各所",dist:"〜3km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"下北沢ハロウィンパレード",date:"2026-10-31",place:"下北沢駅前広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"下北沢古着フェス",date:"2026-09-13",place:"下北沢駅前商店街",dist:"0.2km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"下北沢ジャズフェス",date:"2026-11-08",place:"下北沢各所",dist:"〜1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"三茶縁日 Festival of SANGENJAYA 2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"三軒茶屋エリア全域（ふれあい広場ほか）",dist:"2.0km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷のボロ市",date:"2026-12-15",dateEnd:"2026-12-16",place:"世田谷1丁目 ボロ市通り",dist:"2.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"下北沢にて'26",date:"2026-12-05",place:"下北沢のライブハウス・会場（サーキットフェス）",dist:"0.1km",cat:"音楽",free:false,color:"#0F6E56"},
+  ],
+  "中目黒":[
+    {name:"第61回 中目黒夏まつり（阿波おどり・よさこい）",date:"2026-08-01",dateEnd:"2026-08-02",place:"目黒銀座商店街・中目黒GT",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"中目黒フィルムフェス",date:"2026-07-25",place:"中目黒GTプラザ",dist:"0.2km",cat:"映画・アート",free:false,color:"#BA7517"},
+    {name:"中目黒蚤の市",date:"2026-09-20",place:"中目黒高架下",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"目黒川アートマルシェ",date:"2026-06-28",place:"目黒川沿い",dist:"0.8km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"中目黒ジャズフェスティバル",date:"2026-08-16",place:"中目黒駅前",dist:"0.1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"目黒川ナイトクルーズ",date:"2026-07-04",place:"目黒川 中目黒エリア",dist:"0.3km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"中目黒紅葉ライトアップ",date:"2026-11-20",place:"目黒川沿い",dist:"0.5km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"中目黒ハロウィンマルシェ",date:"2026-10-25",place:"中目黒高架下",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"第31回和酒フェスin中目黒",date:"2026-07-25",dateEnd:"2026-07-26",place:"中目黒GTタワー前広場",dist:"0.2km",cat:"お祭り・縁日",free:false,color:"#E24B4A"},
+    {name:"第26回 代官山蚤の市",date:"2026-10-27",dateEnd:"2026-10-28",place:"代官山T-SITE",dist:"0.9km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"Baccarat ETERNAL LIGHTS 2026",date:"2026-11-14",dateEnd:"2027-01-11",place:"恵比寿ガーデンプレイス",dist:"1.3km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"チーズフェスタ 2026",date:"2026-11-11",dateEnd:"2026-11-12",place:"EBiS 303",dist:"1.0km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"猿楽祭2026 代官山フェスティバル",date:"2026-11-07",dateEnd:"2026-11-08",place:"代官山ヒルサイドテラス",dist:"0.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+  ],
+  "渋谷":[
+    {name:"渋谷ストリームマルシェ",date:"2026-07-05",place:"渋谷ストリーム河川敷",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"渋谷ハロウィンフェス",date:"2026-10-31",place:"渋谷センター街周辺",dist:"0.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"渋谷音楽フェス",date:"2026-09-13",place:"渋谷各所",dist:"0.2km",cat:"音楽",free:false,color:"#0F6E56"},
+    {name:"代々木公園マルシェ",date:"2026-06-14",place:"代々木公園",dist:"1.5km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"渋谷アートフェスティバル",date:"2026-08-22",place:"渋谷ヒカリエ周辺",dist:"0.4km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"第7回渋谷盆踊り",date:"2026-08-08",place:"SHIBUYA109前イベントスペース",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"トルコフードフェスティバル（第5回）",date:"2026-10-31",dateEnd:"2026-11-01",place:"代々木公園 ケヤキ並木",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"ロイカトンフェスティバル（第6回）",date:"2026-10-31",dateEnd:"2026-11-01",place:"代々木公園 ケヤキ並木",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"公園フェスタ2026（バラめぐり・ハーブ体験）",date:"2026-11-03",place:"代々木公園 中央広場",dist:"1.5km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"代々木公園 JAZZ FESTIVAL 2026",date:"2026-11-03",place:"代々木公園 中央広場",dist:"1.5km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"ふるさと渋谷フェスティバル2026",date:"2026-11-07",dateEnd:"2026-11-08",place:"代々木公園イベント広場ほか",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"フィエスタ・デ・エスパーニャ2026",date:"2026-11-14",dateEnd:"2026-11-15",place:"代々木公園イベント広場",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"フィリピン・フェスティバル東京2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"代々木公園イベント広場",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"MEET YOUR ART FESTIVAL Annex",date:"2026-12-04",dateEnd:"2026-12-27",place:"代々木公園 パノラマ広場",dist:"1.5km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"Baccarat ETERNAL LIGHTS 2026",date:"2026-11-14",dateEnd:"2027-01-11",place:"恵比寿ガーデンプレイス",dist:"2.1km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"猿楽祭2026 代官山フェスティバル",date:"2026-11-07",dateEnd:"2026-11-08",place:"代官山ヒルサイドテラス",dist:"1.0km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+  ],
+  "自由が丘":[
+    {name:"自由が丘スイーツフェスタ",date:"2026-05-04",dateEnd:"2026-05-05",place:"自由が丘駅前",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"自由が丘女神まつり",date:"2026-10-11",dateEnd:"2026-10-12",place:"自由が丘商店街",dist:"0.2km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"自由が丘蚤の市",date:"2026-07-18",place:"自由が丘デパート前",dist:"0.3km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"中目黒フィルムフェス",date:"2026-07-25",place:"中目黒GTプラザ",dist:"1.8km",cat:"映画・アート",free:false,color:"#BA7517"},
+    {name:"奥沢ジャズナイト",date:"2026-08-08",place:"奥沢駅前広場",dist:"1.2km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"自由が丘盆踊り大会",date:"2026-07-18",dateEnd:"2026-07-20",place:"自由が丘駅前ロータリー特設会場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+  ],
+  "吉祥寺":[
+    {name:"吉祥寺音楽祭",date:"2026-06-13",place:"吉祥寺駅周辺",dist:"0.2km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"井の頭公園フリマ",date:"2026-06-28",place:"井の頭恩賜公園",dist:"0.5km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"吉祥寺ジャズフェスティバル",date:"2026-08-01",place:"吉祥寺駅前広場",dist:"0.1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"吉祥寺秋まつり",date:"2026-09-13",dateEnd:"2026-09-14",place:"吉祥寺サンロード",dist:"0.2km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"井の頭自然文化園イベント",date:"2026-07-20",place:"井の頭自然文化園",dist:"0.8km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"井の頭公園アートマーケッツ（土日祝開催）",date:"2026-10-17",dateEnd:"2026-12-27",place:"井の頭恩賜公園",dist:"0.7km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"吉祥寺パルコ MOTTAINAIフリーマーケット",date:"2026-12-06",place:"吉祥寺パルコ 屋上",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+  ],
+  "横浜":[
+    {name:"横浜開港記念祭",date:"2026-06-01",dateEnd:"2026-06-02",place:"横浜みなとみらい",dist:"0.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"横浜ジャズプロムナード",date:"2026-10-10",place:"横浜中心部各所",dist:"〜2km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"横浜赤レンガ倉庫フェス",date:"2026-07-18",place:"赤レンガ倉庫",dist:"0.8km",cat:"映画・アート",free:false,color:"#BA7517"},
+    {name:"横浜中華街食べ歩きフェス",date:"2026-08-15",place:"横浜中華街",dist:"1.2km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"山下公園マルシェ",date:"2026-09-05",place:"山下公園",dist:"1.5km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"横浜花火大会",date:"2026-07-25",place:"みなとみらい沿岸",dist:"2.0km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"Christmas Market in 横浜赤レンガ倉庫",date:"2026-11-20",dateEnd:"2026-12-25",place:"横浜赤レンガ倉庫イベント広場",dist:"1.0km",cat:"お祭り・縁日",free:false,color:"#E24B4A"},
+  ],
+  "浅草":[
+    {name:"浅草サンバカーニバル",date:"2026-08-29",place:"浅草雷門前",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"浅草ほおずき市",date:"2026-07-09",dateEnd:"2026-07-10",place:"浅草寺境内",dist:"0.2km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"隅田川花火大会",date:"2026-07-25",place:"隅田川河川敷",dist:"0.8km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"浅草骨董市",date:"2026-06-21",place:"浅草寺境内",dist:"0.2km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"浅草ジャズフェスティバル",date:"2026-09-19",place:"浅草各所",dist:"〜1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"上野公園フリマ",date:"2026-07-12",place:"上野恩賜公園",dist:"2.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"すみだ・浅草連携 隅田川とうろう流し",date:"2026-08-15",place:"隅田川 親水テラス・吾妻橋両岸",dist:"0.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"浅草酉の市（一の酉・二の酉）",date:"2026-11-07",dateEnd:"2026-11-19",place:"鷲神社・長國寺",dist:"0.9km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"浅草寺 歳の市（羽子板市）",date:"2026-12-17",dateEnd:"2026-12-19",place:"浅草寺境内",dist:"0.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+  ],
+  "新宿":[
+    {name:"第52回 神楽坂まつり（ほおずき市・阿波踊り）",date:"2026-07-22",dateEnd:"2026-07-25",place:"神楽坂通り",dist:"1.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"新宿エイサーまつり",date:"2026-07-25",place:"新宿駅東口広場",dist:"0.2km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"新宿ジャズフェスティバル",date:"2026-09-05",place:"新宿各所",dist:"〜1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"代々木公園マルシェ",date:"2026-06-14",place:"代々木公園",dist:"1.2km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"新宿アートフェス",date:"2026-07-18",place:"新宿高島屋周辺",dist:"0.5km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"神宮外苑花火大会",date:"2026-08-08",place:"神宮外苑",dist:"2.3km",cat:"お祭り・縁日",free:false,color:"#E24B4A"},
+    {name:"新宿まちフェス2026",date:"2026-10-24",dateEnd:"2026-11-08",place:"新宿駅周辺",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"新宿御苑 菊花壇展（入園料のみ）",date:"2026-11-01",dateEnd:"2026-11-15",place:"新宿御苑 日本庭園",dist:"1.0km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"花園神社 大酉祭（一の酉）",date:"2026-11-06",dateEnd:"2026-11-07",place:"花園神社",dist:"0.6km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"花園神社 大酉祭（二の酉）",date:"2026-11-18",dateEnd:"2026-11-19",place:"花園神社",dist:"0.6km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"新宿ミナミルミ 2026-2027",date:"2026-11-11",dateEnd:"2027-02-14",place:"新宿駅南口エリア（6会場）",dist:"0.2km",cat:"映画・アート",free:true,color:"#BA7517"},
+  ],
+  "恵比寿":[
+    {name:"EBISU Bloomin' JAZZ GARDEN 2026",date:"2026-07-10",place:"恵比寿ガーデンプレイス全域",dist:"0.3km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"第71回 恵比寿駅前盆踊り大会",date:"2026-07-31",dateEnd:"2026-08-01",place:"恵比寿駅前",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"恵比寿ガーデンプレイス夏祭り",date:"2026-07-25",place:"恵比寿ガーデンプレイス",dist:"0.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"恵比寿マルシェ",date:"2026-08-08",place:"恵比寿ガーデンプレイス広場",dist:"0.3km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"第26回 代官山蚤の市",date:"2026-10-27",dateEnd:"2026-10-28",place:"代官山T-SITE",dist:"0.8km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"恵比寿アートフェスティバル",date:"2026-10-10",place:"恵比寿ガーデンプレイス",dist:"0.3km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"Baccarat ETERNAL LIGHTS 2026",date:"2026-11-14",dateEnd:"2027-01-11",place:"恵比寿ガーデンプレイス",dist:"0.3km",cat:"映画・アート",free:true,color:"#BA7517"},
+    {name:"中目黒ジャズフェスティバル",date:"2026-08-16",place:"中目黒駅前",dist:"1.2km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"チーズフェスタ 2026",date:"2026-11-11",dateEnd:"2026-11-12",place:"EBiS 303",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"猿楽祭2026 代官山フェスティバル",date:"2026-11-07",dateEnd:"2026-11-08",place:"代官山ヒルサイドテラス",dist:"1.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+  ],
+  "駒沢公園":[
+    {name:"駒沢公園アウトドアフェス",date:"2026-08-09",place:"駒沢オリンピック公園",dist:"0.1km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"駒沢公園フリーマーケット",date:"2026-07-05",place:"駒沢オリンピック公園",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢公園ナイトラン",date:"2026-07-18",place:"駒沢オリンピック公園",dist:"0.1km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"駒沢公園紅葉フェス",date:"2026-11-15",place:"駒沢オリンピック公園",dist:"0.1km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"世田谷ボロ市",date:"2026-06-15",place:"世田谷区役所通り",dist:"2.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"三軒茶屋Jazz Night",date:"2026-08-02",place:"キャロットタワー前",dist:"1.8km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"下北沢カレーフェスティバル",date:"2026-10-08",dateEnd:"2026-10-25",place:"下北沢エリア全域",dist:"2.5km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"駒沢公園ハロウィンラン",date:"2026-10-25",place:"駒沢オリンピック公園",dist:"0.1km",cat:"スポーツ・自然",free:false,color:"#185FA5"},
+    {name:"駒沢公園フリーマーケット（9月）",date:"2026-09-13",place:"駒沢オリンピック公園 中央広場",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"世田谷パン祭り",date:"2026-10-31",dateEnd:"2026-11-01",place:"世田谷公園・三宿エリア",dist:"1.9km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"東京ラーメンフェスタ2026",date:"2026-10-30",dateEnd:"2026-11-03",place:"駒沢オリンピック公園 中央広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"茨城をたべよう収穫祭2026",date:"2026-11-21",dateEnd:"2026-11-23",place:"駒沢オリンピック公園 中央広場",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"駒沢ファンタジア2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"駒沢オリンピック公園 中央広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"駒沢公園フリーマーケット",date:"2026-12-06",place:"駒沢オリンピック公園 中央広場",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"三茶縁日 Festival of SANGENJAYA 2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"三軒茶屋エリア全域（ふれあい広場ほか）",dist:"2.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"世田谷のボロ市",date:"2026-12-15",dateEnd:"2026-12-16",place:"世田谷1丁目 ボロ市通り",dist:"2.3km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+  ],
+  "代々木公園":[
+    {name:"LOVE FOR NOTO 2026",date:"2026-06-27",dateEnd:"2026-06-28",place:"代々木公園イベント広場",dist:"0.1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"星と太陽のマーケット",date:"2026-07-01",dateEnd:"2026-07-05",place:"代々木公園ケヤキ並木",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"アースガーデン 夏 ヨルイチ 2026",date:"2026-07-03",dateEnd:"2026-07-05",place:"代々木公園イベント広場",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"ブラジル＆ラテンフェスティバル2026",date:"2026-07-18",dateEnd:"2026-07-19",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"タイフェア in 東京2026",date:"2026-08-15",dateEnd:"2026-08-16",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"原宿表参道元氣祭スーパーよさこい 2026",date:"2026-08-29",dateEnd:"2026-08-30",place:"原宿表参道・代々木公園・NHK前ケヤキ並木",dist:"0.3km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"ナマステ・インディア2026",date:"2026-09-26",dateEnd:"2026-09-27",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"第17回 九州観光・物産フェア in 代々木2026",date:"2026-10-09",dateEnd:"2026-10-12",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"カリブ・ラテンアメリカストリート代々木2026",date:"2026-10-17",dateEnd:"2026-10-18",place:"代々木公園",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"東京ナイトマーケット",date:"2026-10-21",dateEnd:"2026-10-25",place:"代々木公園",dist:"0.1km",cat:"マルシェ・蚤の市",free:true,color:"#534AB7"},
+    {name:"アースガーデン 秋 2026",date:"2026-10-24",dateEnd:"2026-10-25",place:"代々木公園イベント広場",dist:"0.1km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"東京雪祭2026",date:"2026-10-31",dateEnd:"2026-11-01",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"神宮外苑花火大会",date:"2026-08-08",place:"神宮外苑",dist:"1.5km",cat:"お祭り・縁日",free:false,color:"#E24B4A"},
+    {name:"トルコフードフェスティバル（第5回）",date:"2026-10-31",dateEnd:"2026-11-01",place:"代々木公園 ケヤキ並木",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"ロイカトンフェスティバル（第6回）",date:"2026-10-31",dateEnd:"2026-11-01",place:"代々木公園 ケヤキ並木",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"公園フェスタ2026（バラめぐり・ハーブ体験）",date:"2026-11-03",place:"代々木公園 中央広場",dist:"0.1km",cat:"スポーツ・自然",free:true,color:"#185FA5"},
+    {name:"代々木公園 JAZZ FESTIVAL 2026",date:"2026-11-03",place:"代々木公園 中央広場",dist:"0.1km",cat:"音楽",free:true,color:"#0F6E56"},
+    {name:"ふるさと渋谷フェスティバル2026",date:"2026-11-07",dateEnd:"2026-11-08",place:"代々木公園イベント広場ほか",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"フィエスタ・デ・エスパーニャ2026",date:"2026-11-14",dateEnd:"2026-11-15",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"フィリピン・フェスティバル東京2026",date:"2026-11-28",dateEnd:"2026-11-29",place:"代々木公園イベント広場",dist:"0.1km",cat:"お祭り・縁日",free:true,color:"#E24B4A"},
+    {name:"MEET YOUR ART FESTIVAL Annex",date:"2026-12-04",dateEnd:"2026-12-27",place:"代々木公園 パノラマ広場",dist:"0.1km",cat:"映画・アート",free:true,color:"#BA7517"},
+  ],
 };
-document.querySelector("nav").insertAdjacentHTML("beforeend",'<button data-tab="set">設定</button>');
-document.addEventListener("click",async e=>{
-const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
-try{
-if(a==="ani"){b.textContent="取得中…";const d=await gql(`query{Page(perPage:14){media(type:MANGA,countryOfOrigin:"JP",sort:POPULARITY_DESC,isAdult:false){title{native romaji}genres}}}`);ANI=d.Page.media.map(n=>{TG[nm(n)]=n.genres;return{t:nm(n),tags:n.genres.join(" ")}});view()}
-if(a==="sim"){const d=await gql(`query($s:String){Media(search:$s,type:MANGA){recommendations(sort:RATING_DESC,perPage:10){nodes{mediaRecommendation{title{native romaji}genres isAdult}}}}}`,{s:b.dataset.t});const l=(d.Media?.recommendations?.nodes||[]).map(n=>n.mediaRecommendation).filter(n=>n&&!n.isAdult).map(n=>{TG[nm(n)]=n.genres;return{t:nm(n),tags:n.genres.join(" ")}});SIM={f:b.dataset.t,l};view()}
-if(a==="cfg"){CFG={db:document.getElementById("cd").value.trim(),code:document.getElementById("cc").value.trim()};localStorage.setItem(K+".cfg",JSON.stringify(CFG));await pull();await push();view()}
-}catch(err){}
-});
-pull();
+
+let currentArea='池尻大橋', currentFilter='all', currentEvent=null;
+let favorites=JSON.parse(localStorage.getItem('machi-fav')||'[]');
+
+// ===== タブ切り替え =====
+function showTab(tab){
+  ['home','map','bell','fav'].forEach(t=>{
+    document.getElementById('view-'+t).classList.remove('active');
+    document.getElementById('tab-'+t).classList.remove('active');
+  });
+  document.getElementById('view-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='home'){
+    const firstChip=document.querySelector('#area-chips .chip');
+    if(firstChip) setArea(firstChip.textContent.trim());
+  }
+  if(tab==='map') renderMap();
+  if(tab==='fav') renderFav();
+}
+
+// ===== ホーム =====
+function daysUntil(d){const dt=new Date(d);dt.setHours(0,0,0,0);return Math.round((dt-TODAY)/86400000);}
+function isUpcoming(ev){return daysUntil(ev.dateEnd||ev.date)>=0;}
+
+function setArea(a){
+  currentArea=a;
+  document.getElementById('search-input').value=a;
+  document.querySelectorAll('#area-chips .chip').forEach(c=>{
+    c.classList.toggle('active-chip', c.textContent.replace('📍 ','')===a);
+  });
+  currentFilter='all';
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.filter-btn')[0].classList.add('active');
+  render();
+  const chips=document.getElementById('area-chips');
+  const activeChip=document.querySelector('#area-chips .chip.active-chip');
+  if(activeChip) chips.scrollLeft=activeChip.offsetLeft-chips.offsetWidth/2+activeChip.offsetWidth/2;
+}
+
+function doSearch(){
+  const q=document.getElementById('search-input').value.trim();
+  if(!q)return;
+  setArea(q);
+}
+
+function filterBy(cat,btn){
+  currentFilter=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function isFav(ev){return favorites.some(f=>f.name===ev.name&&f.date===ev.date);}
+
+function render(){
+  if(!currentArea)return;
+  if(!DB[currentArea]){
+    document.getElementById('section-label').innerHTML=`「${currentArea}」は準備中です`;
+    document.getElementById('cards').innerHTML='<div class="empty"><i class="ti ti-map-search"></i>別の町を試してください</div>';
+    return;
+  }
+  const all=DB[currentArea].filter(isUpcoming).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const filtered=currentFilter==='all'?all:all.filter(e=>e.cat===currentFilter);
+  document.getElementById('section-label').innerHTML=`<span class="loc-chip"><i class="ti ti-map-pin" style="font-size:11px"></i>${currentArea}</span> ${filtered.length}件`;
+  document.getElementById('cards').innerHTML=filtered.length?filtered.map(ev=>{
+    const dt=new Date(ev.date);
+    const days=daysUntil(ev.date);
+    const rangeLabel=ev.dateEnd?`<div class="date-range">${formatDateShort(ev)}</div>`:'';
+    return `<div class="card" onclick="openModal(${JSON.stringify(ev).replace(/"/g,'&quot;')})">
+      <div class="card-accent" style="background:${ev.color}"></div>
+      <div class="card-body">
+        <div class="card-date">
+          <div class="date-month">${MONTHS[dt.getMonth()]}</div>
+          <div class="date-day">${dt.getDate()}</div>
+          <div class="date-dow">${DAYS[dt.getDay()]}曜</div>
+          ${rangeLabel}
+        </div>
+        <div class="card-info">
+          <div class="card-name">${ev.name}</div>
+          <div class="card-place"><i class="ti ti-map-pin" style="font-size:12px"></i>${ev.place}</div>
+          <div class="tags">
+            <span class="tag tag-dist">${ev.dist}</span>
+            <span class="tag tag-cat">${ev.cat}</span>
+            ${ev.free?'<span class="tag tag-free">無料</span>':''}
+            ${days<0?'<span class="tag tag-soon">開催中</span>':days<=7?`<span class="tag tag-soon">あと${days}日</span>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="bell-btn" onclick="this.classList.toggle('on')"><i class="ti ti-bell"></i></button>
+        <button class="heart-btn ${isFav(ev)?'on':''}" onclick="toggleFavBtn(${JSON.stringify(ev).replace(/"/g,'&quot;')},this)"><i class="ti ti-heart"></i></button>
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty"><i class="ti ti-search-off"></i>イベントはありません</div>';
+}
+
+// ===== モーダル =====
+function openModal(ev){
+  currentEvent=ev;
+  document.getElementById('modal-accent').style.background=ev.color;
+  document.getElementById('modal-cat').innerHTML=`<i class="ti ti-tag"></i> ${ev.cat}`;
+  document.getElementById('modal-title').textContent=ev.name;
+  document.getElementById('modal-date').textContent=formatDateRange(ev);
+  document.getElementById('modal-place').textContent=ev.place;
+  document.getElementById('modal-dist').textContent=`現在地から約${ev.dist}`;
+  document.getElementById('modal-free').textContent=ev.free?'無料':'有料';
+  document.getElementById('btn-bell').className='btn-bell';
+  document.getElementById('btn-bell').innerHTML='<i class="ti ti-calendar-plus"></i> カレンダーに追加（前日9時に通知）';
+  const place=encodeURIComponent(ev.place);
+  // 公園・河川敷・境内など、バーがほぼ無いと想定されるエリアではバーの選択肢を出さない
+  const noBarKeywords=['河川敷','境内','自然文化園','恩賜公園','沿岸'];
+  const hideBar=noBarKeywords.some(k=>ev.place.includes(k));
+  const shops=[
+    {label:'☕ カフェ',q:place+'%20カフェ'},
+    {label:'🍽 ランチ',q:place+'%20ランチ'},
+    {label:'🍷 ディナー',q:place+'%20ディナー'},
+    {label:'🍣 一人OK',q:place+'%20一人%20ディナー'},
+    ...(hideBar?[]:[{label:'🍺 バー',q:place+'%20バー'}]),
+  ];
+  document.getElementById('shop-btns').innerHTML=shops.map(s=>`<button class="shop-btn" onclick="window.open('https://www.google.com/maps/search/?api=1&query=${s.q}','_blank')">${s.label}</button>`).join('');
+  document.getElementById('modal').classList.add('open');
+}
+
+function openMap(){
+  if(!currentEvent)return;
+  window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentEvent.place+' '+currentEvent.name)}`,'_blank');
+}
+
+function toggleBell(){
+  const btn=document.getElementById('btn-bell');
+  btn.classList.toggle('on');
+  btn.innerHTML=btn.classList.contains('on')?'<i class="ti ti-bell-ringing"></i> 通知ON！':'<i class="ti ti-bell"></i> 通知を受け取る';
+}
+
+function shareEvent(){
+  if(!currentEvent)return;
+  const dateStr=formatDateRange(currentEvent);
+  const text=`【${currentEvent.name}】\n📅 ${dateStr}\n📍 ${currentEvent.place}\n${currentEvent.free?'入場無料':'有料'}\n\n#まちイベント`;
+  if(navigator.share)navigator.share({title:currentEvent.name,text});
+  else navigator.clipboard.writeText(text).then(()=>alert('コピーしました！'));
+}
+
+
+// ===== カレンダー追加（前日9時に通知） =====
+function icsEscape(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function icsDate(str,addDays=0){
+  const [y,m,d]=str.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+addDays));
+  return dt.getUTCFullYear()+String(dt.getUTCMonth()+1).padStart(2,'0')+String(dt.getUTCDate()).padStart(2,'0');
+}
+function icsEvent(ev){
+  const uid=icsDate(ev.date)+'-'+encodeURIComponent(ev.name).replace(/%/g,'')+'@machi-event';
+  const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  return ['BEGIN:VEVENT',
+    'UID:'+uid,
+    'DTSTAMP:'+now,
+    'DTSTART;VALUE=DATE:'+icsDate(ev.date),
+    'DTEND;VALUE=DATE:'+icsDate(ev.dateEnd||ev.date,1),
+    'SUMMARY:'+icsEscape(ev.name),
+    'LOCATION:'+icsEscape(ev.place),
+    'DESCRIPTION:'+icsEscape(ev.cat+'／'+(ev.free?'無料':'有料')+'\nまちイベントより'),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape('明日：'+ev.name),'TRIGGER:-PT15H','END:VALARM',
+    'END:VEVENT'].join('\r\n');
+}
+function downloadIcs(events,filename){
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//machi-event//JA','CALSCALE:GREGORIAN',...events.map(icsEvent),'END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([body],{type:'text/calendar;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function addToCalendar(){
+  if(!currentEvent)return;
+  downloadIcs([currentEvent],'machi-event.ics');
+}
+function addFavsToCalendar(){
+  const list=favorites.filter(isUpcoming);
+  if(!list.length){alert('これから開催のお気に入りがありません');return;}
+  downloadIcs(list,'machi-event-favorites.ics');
+}
+
+// ===== お気に入り =====
+function toggleFavBtn(ev,btn){
+  if(isFav(ev)){favorites=favorites.filter(f=>!(f.name===ev.name&&f.date===ev.date));btn.classList.remove('on');}
+  else{favorites.push(ev);btn.classList.add('on');}
+  localStorage.setItem('machi-fav',JSON.stringify(favorites));
+}
+
+function renderFav(){
+  const container=document.getElementById('fav-cards');
+  if(!favorites.length){container.innerHTML='<div class="empty"><i class="ti ti-heart-off"></i>お気に入りはまだありません<br>ハートを押して追加してください</div>';return;}
+  const active=favorites.filter(isUpcoming).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const past=favorites.filter(e=>!isUpcoming(e));
+  let html=active.map(ev=>favCard(ev)).join('');
+  if(past.length)html+=`<div style="font-size:12px;color:#999;padding:8px 4px;margin-top:4px;">終了したイベント</div>`+past.map(ev=>favCard(ev,true)).join('');
+  container.innerHTML=html||'<div class="empty"><i class="ti ti-heart-off"></i>お気に入りはまだありません</div>';
+}
+
+function favCard(ev,ended=false){
+  const dt=new Date(ev.date);
+  const rangeLabel=ev.dateEnd?`<div class="date-range">${formatDateShort(ev)}</div>`:'';
+  return `<div class="card" style="${ended?'opacity:0.5':''}" onclick="openModal(${JSON.stringify(ev).replace(/"/g,'&quot;')})">
+    <div class="card-accent" style="background:${ev.color}"></div>
+    <div class="card-body">
+      <div class="card-date"><div class="date-month">${MONTHS[dt.getMonth()]}</div><div class="date-day">${dt.getDate()}</div><div class="date-dow">${DAYS[dt.getDay()]}曜</div>${rangeLabel}</div>
+      <div class="card-info">
+        <div class="card-name">${ev.name}</div>
+        <div class="card-place"><i class="ti ti-map-pin" style="font-size:12px"></i>${ev.place}</div>
+        <div class="tags"><span class="tag tag-dist">${ev.dist}</span><span class="tag tag-cat">${ev.cat}</span>${ev.free?'<span class="tag tag-free">無料</span>':''}</div>
+      </div>
+    </div>
+    <div class="card-actions" onclick="event.stopPropagation()">
+      <button class="heart-btn on" onclick="removeFav(${JSON.stringify(ev).replace(/"/g,'&quot;')})"><i class="ti ti-heart"></i></button>
+    </div>
+  </div>`;
+}
+
+function removeFav(ev){
+  favorites=favorites.filter(f=>!(f.name===ev.name&&f.date===ev.date));
+  localStorage.setItem('machi-fav',JSON.stringify(favorites));
+  renderFav();
+}
+
+// ===== すべて =====
+function renderMap(){
+  const all=Object.values(DB).flat().filter(isUpcoming).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const seen=new Set();
+  const unique=all.filter(e=>{const k=e.name+e.date;if(seen.has(k))return false;seen.add(k);return true;});
+  document.getElementById('map-event-list').innerHTML=unique.map(ev=>{
+    const dt=new Date(ev.date);
+    const rangeLabel=ev.dateEnd?`<div class="date-range">${formatDateShort(ev)}</div>`:'';
+    const q=encodeURIComponent(ev.place+' '+ev.name);
+    return `<div class="card" onclick="window.open('https://www.google.com/maps/search/?api=1&query=${q}','_blank')">
+      <div class="card-accent" style="background:${ev.color}"></div>
+      <div class="card-body">
+        <div class="card-date"><div class="date-month">${MONTHS[dt.getMonth()]}</div><div class="date-day">${dt.getDate()}</div><div class="date-dow">${DAYS[dt.getDay()]}曜</div>${rangeLabel}</div>
+        <div class="card-info">
+          <div class="card-name">${ev.name}</div>
+          <div class="card-place"><i class="ti ti-map-pin" style="font-size:12px"></i>${ev.place}</div>
+          <div class="tags"><span class="tag tag-dist">${ev.dist}</span><span class="tag tag-cat">${ev.cat}</span>${ev.free?'<span class="tag tag-free">無料</span>':''}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;padding:0 14px;color:#1D9E75;flex-shrink:0;"><i class="ti ti-map-2" style="font-size:22px;"></i></div>
+    </div>`;
+  }).join('');
+}
+
+// ===== スワイプで街切り替え =====
+let touchSX=0, touchSY=0, isSwiping=false;
+document.getElementById('home-scroll').addEventListener('touchstart',e=>{
+  touchSX=e.touches[0].clientX;
+  touchSY=e.touches[0].clientY;
+  isSwiping=false;
+},{passive:true});
+document.getElementById('home-scroll').addEventListener('touchmove',e=>{
+  const dx=Math.abs(e.touches[0].clientX-touchSX);
+  const dy=Math.abs(e.touches[0].clientY-touchSY);
+  if(dx>dy&&dx>10) isSwiping=true;
+},{passive:true});
+document.getElementById('home-scroll').addEventListener('touchend',e=>{
+  if(!isSwiping)return;
+  const dx=e.changedTouches[0].clientX-touchSX;
+  const dy=e.changedTouches[0].clientY-touchSY;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){
+    const idx=AREA_ORDER.indexOf(currentArea);
+    let next=null;
+    if(dx<0&&idx<AREA_ORDER.length-1) next=AREA_ORDER[idx+1];
+    else if(dx>0&&idx>0) next=AREA_ORDER[idx-1];
+    if(next){
+      setArea(next);
+      const hint=document.getElementById('swipe-hint');
+      hint.textContent=next;
+      hint.classList.add('show');
+      setTimeout(()=>hint.classList.remove('show'),1000);
+    }
+  }
+},{passive:true});
+
+// ===== チップ長押しで並び替え =====
+let dragEl=null;
+function initDrag(){
+  document.querySelectorAll('#area-chips .chip').forEach(chip=>{
+    let timer=null;
+    chip.addEventListener('touchstart',e=>{
+      timer=setTimeout(()=>{
+        dragEl=chip;
+        chip.classList.add('dragging');
+        navigator.vibrate&&navigator.vibrate(30);
+      },500);
+    },{passive:true});
+    chip.addEventListener('touchmove',e=>{
+      clearTimeout(timer);
+      if(!dragEl)return;
+      const touch=e.touches[0];
+      const el=document.elementFromPoint(touch.clientX,touch.clientY);
+      if(el&&el.classList.contains('chip')&&el!==dragEl){
+        const parent=el.parentNode;
+        const arr=[...parent.children];
+        if(arr.indexOf(dragEl)<arr.indexOf(el)) parent.insertBefore(dragEl,el.nextSibling);
+        else parent.insertBefore(dragEl,el);
+      }
+      e.preventDefault();
+    },{passive:false});
+    chip.addEventListener('touchend',e=>{
+      clearTimeout(timer);
+      if(dragEl){
+        dragEl.classList.remove('dragging');
+        dragEl=null;
+        saveChipOrder();
+      }
+    },{passive:true});
+  });
+}
+
+function saveChipOrder(){
+  const order=[...document.querySelectorAll('#area-chips .chip')].map(c=>c.textContent.trim());
+  localStorage.setItem('machi-area-order',JSON.stringify(order));
+}
+
+function restoreChipOrder(){
+  const saved=JSON.parse(localStorage.getItem('machi-area-order')||'null');
+  if(!saved)return;
+  const chips=document.getElementById('area-chips');
+  const chipMap={};
+  [...chips.children].forEach(c=>{chipMap[c.textContent.trim()]=c;});
+  saved.forEach(name=>{if(chipMap[name])chips.appendChild(chipMap[name]);});
+}
+
+document.getElementById('search-input').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+restoreChipOrder();
+setArea((document.querySelector('#area-chips .chip')||{}).textContent?.trim()||'池尻大橋');
+initDrag();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      // アプリを開くたびに新しいバージョンがないか確認する
+      reg.update();
+    });
+  });
+}
 </script>
 </body>
 </html>
